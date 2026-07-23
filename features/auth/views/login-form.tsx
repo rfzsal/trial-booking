@@ -2,15 +2,15 @@
 
 import { useActionState, useState } from "react";
 
-import { login, type LoginState } from "@/lib/auth/actions";
+import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
+import type { MockAccount } from "@/features/auth/contracts";
+import {
+  login,
+  type LoginState,
+} from "@/features/auth/controllers/auth.actions";
 
 const initialState: LoginState = {};
-
-type MockAccount = {
-  username: string;
-  displayName: string;
-  role: "PARENT" | "TEACHER";
-};
 
 export function LoginForm({ accounts }: { accounts: MockAccount[] }) {
   const [state, formAction, pending] = useActionState(login, initialState);
@@ -26,15 +26,18 @@ export function LoginForm({ accounts }: { accounts: MockAccount[] }) {
   const teachers = accounts.filter((account) => account.role === "TEACHER");
 
   return (
-    <form action={formAction} className="auth-form">
-      <div className="field">
-        <label htmlFor="username">Choose an account</label>
+    <form action={formAction} className="grid gap-4.5">
+      <div className="grid gap-2">
+        <label htmlFor="username" className="text-sm font-semibold">
+          Choose an account
+        </label>
         <select
           id="username"
           name="username"
           value={selectedUsername}
           onChange={(event) => setSelectedUsername(event.target.value)}
           disabled={pending || accounts.length === 0}
+          className="h-10.5 w-full rounded-lg border border-zinc-300 bg-white px-3 outline-none focus:border-zinc-800 focus:ring-3 focus:ring-zinc-800/10 disabled:opacity-65"
           required
           autoFocus
         >
@@ -59,23 +62,16 @@ export function LoginForm({ accounts }: { accounts: MockAccount[] }) {
         </select>
       </div>
 
-      {state.error ? (
-        <p className="form-error" role="alert">
-          {state.error}
-        </p>
-      ) : null}
-
+      {state.error ? <FormMessage>{state.error}</FormMessage> : null}
       {accounts.length === 0 ? (
-        <p className="form-error" role="alert">
-          No mock accounts are available.
-        </p>
+        <FormMessage>No mock accounts are available.</FormMessage>
       ) : null}
 
-      <button type="submit" disabled={pending || !selectedAccount}>
+      <Button type="submit" disabled={pending || !selectedAccount}>
         {pending
           ? "Signing in..."
           : `Continue as ${selectedAccount?.displayName ?? "selected account"}`}
-      </button>
+      </Button>
     </form>
   );
 }

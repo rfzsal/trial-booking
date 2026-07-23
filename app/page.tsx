@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { ParentNavbar } from "@/components/parent-home/parent-navbar";
-import { TrialClassList } from "@/components/parent-home/trial-class-list";
-import { getCurrentUser } from "@/lib/auth/session";
-import { getAvailableTrialClasses } from "@/lib/trial-classes";
+import { getCurrentUser } from "@/features/auth/services/auth.service";
+import { getAvailableTrialClasses } from "@/features/trial-classes/services/trial-class.service";
+import { ParentHomeView } from "@/features/trial-classes/views/parent-home-view";
 
 export default async function ParentHome() {
   const user = await getCurrentUser();
@@ -12,19 +11,5 @@ export default async function ParentHome() {
   if (user.role === "TEACHER") redirect("/app");
 
   const trialClasses = await getAvailableTrialClasses();
-
-  return (
-    <div className="parent-home">
-      <ParentNavbar />
-
-      <main className="home-content">
-        <header className="home-heading">
-          <p className="eyebrow">Available classes</p>
-          <h1>Find a trial class</h1>
-        </header>
-
-        <TrialClassList trialClasses={trialClasses} />
-      </main>
-    </div>
-  );
+  return <ParentHomeView trialClasses={trialClasses} />;
 }
