@@ -24,7 +24,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -80,16 +81,20 @@ h1 {
   font-weight: 600;
 }
 
-.field input {
+.field input,
+.field select {
   width: 100%;
   height: 42px;
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 7px;
+  background: white;
+  color: var(--foreground);
   outline: none;
 }
 
-.field input:focus {
+.field input:focus,
+.field select:focus {
   border-color: #27272a;
   box-shadow: 0 0 0 3px rgb(39 39 42 / 0.12);
 }
@@ -259,7 +264,7 @@ button:disabled {
 .checkout-divider { height: 1px; margin: 26px 0; background: var(--border); }
 .price-row { margin-bottom: 24px; }
 .checkout-form { display: grid; gap: 16px; }
-.field select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 7px; background: white; color: var(--foreground); }
+.checkout-form .field select { height: 44px; }
 .fine-print { margin: -6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; text-align: center; }
 .form-success { margin: 0; color: #166534; font-size: 14px; }
 .status-description { margin: 12px 0 26px; color: var(--muted); line-height: 1.5; }

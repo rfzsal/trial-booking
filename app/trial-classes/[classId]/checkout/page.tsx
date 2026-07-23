@@ -28,7 +28,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ class
   return (
     <main className="checkout-page"><section className="checkout-shell">
       <Link href="/" className="back-link">← Back to classes</Link>
-      <div className="class-banner" aria-hidden="true"><span>OTTODOT TRIAL CLASS</span></div>
+      <div className="class-banner" aria-hidden="true"><span>TRIAL CLASS</span></div>
       <div className="checkout-heading"><div><p className="eyebrow">Checkout</p><h1>{trialClass.title}</h1><p className="muted">{new Intl.DateTimeFormat("en", { dateStyle: "full", timeStyle: "short" }).format(trialClass.startsAt)}</p></div><span className="quota-badge">{available} of {trialClass.capacity} seats left</span></div>
       <div className="checkout-divider" />
       <div className="price-row"><span>Trial class</span><strong>{new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(TRIAL_PRICE_IDR)}</strong></div>

@@ -2,7 +2,6 @@
 
 import { redirect } from "next/navigation";
 
-import { verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 
@@ -13,23 +12,22 @@ export async function login(
   formData: FormData,
 ): Promise<LoginState> {
   const username = formData.get("username");
-  const password = formData.get("password");
 
-  if (typeof username !== "string" || typeof password !== "string") {
-    return { error: "Enter your username and password." };
+  if (typeof username !== "string") {
+    return { error: "Choose an account to continue." };
   }
 
   const normalizedUsername = username.trim().toLowerCase();
-  if (!normalizedUsername || !password) {
-    return { error: "Enter your username and password." };
+  if (!normalizedUsername) {
+    return { error: "Choose an account to continue." };
   }
 
   const user = await prisma.user.findUnique({
     where: { username: normalizedUsername },
   });
 
-  if (!user || !(await verifyPassword(password, user.password))) {
-    return { error: "Invalid username or password." };
+  if (!user) {
+    return { error: "That mock account is no longer available." };
   }
 
   await createSession(user.id);
@@ -40,4 +38,3 @@ export async function logout() {
   await deleteSession();
   redirect("/login");
 }
-
