@@ -133,6 +133,141 @@ describe("critical class booking guarantees", () => {
     ).resolves.toBe(0);
   });
 
+  it("releases the final seat after payment failure", async () => {
+    const scenario = await createBookingScenario({ studentCount: 5 });
+
+    for (const student of scenario.students.slice(0, 3)) {
+      await confirmStudent(scenario.classId, student);
+    }
+
+    const failedStudent = scenario.students[3];
+    const replacementStudent = scenario.students[4];
+    const failedHold = await createBookingHold({
+      trialClassId: scenario.classId,
+      studentId: failedStudent.studentId,
+      parentId: failedStudent.parentId,
+    });
+
+    await expect(
+      recordMockPayment({
+        bookingId: failedHold.id,
+        parentId: failedStudent.parentId,
+        result: "failure",
+      }),
+    ).resolves.toMatchObject({ status: "PAYMENT_FAILED" });
+
+    await expect(
+      createBookingHold({
+        trialClassId: scenario.classId,
+        studentId: replacementStudent.studentId,
+        parentId: replacementStudent.parentId,
+      }),
+    ).resolves.toMatchObject({ status: "PENDING_PAYMENT" });
+
+    await expect(
+      prisma.booking.count({
+        where: {
+          trialClassId: scenario.classId,
+          status: { in: ["PENDING_PAYMENT", "CONFIRMED"] },
+        },
+      }),
+    ).resolves.toBe(4);
+  });
+
+  it("releases expired holds and rejects their late payment", async () => {
+    const scenario = await createBookingScenario({ studentCount: 5 });
+
+    for (const student of scenario.students.slice(0, 3)) {
+      await confirmStudent(scenario.classId, student);
+    }
+
+    const expiredStudent = scenario.students[3];
+    const replacementStudent = scenario.students[4];
+    const expiredHold = await createBookingHold({
+      trialClassId: scenario.classId,
+      studentId: expiredStudent.studentId,
+      parentId: expiredStudent.parentId,
+    });
+
+    await prisma.booking.update({
+      where: { id: expiredHold.id },
+      data: { expiresAt: new Date(Date.now() - 1_000) },
+    });
+
+    await expect(
+      createBookingHold({
+        trialClassId: scenario.classId,
+        studentId: replacementStudent.studentId,
+        parentId: replacementStudent.parentId,
+      }),
+    ).resolves.toMatchObject({ status: "PENDING_PAYMENT" });
+
+    await expect(
+      prisma.booking.findUniqueOrThrow({
+        where: { id: expiredHold.id },
+        select: { status: true },
+      }),
+    ).resolves.toEqual({ status: "EXPIRED" });
+
+    await expect(
+      recordMockPayment({
+        bookingId: expiredHold.id,
+        parentId: expiredStudent.parentId,
+        result: "success",
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+
+    await expect(
+      prisma.payment.count({
+        where: {
+          bookingId: expiredHold.id,
+          status: "SUCCEEDED",
+        },
+      }),
+    ).resolves.toBe(0);
+    await expect(
+      prisma.booking.findUniqueOrThrow({
+        where: { id: expiredHold.id },
+        select: { status: true },
+      }),
+    ).resolves.toEqual({ status: "EXPIRED" });
+  });
+
+  it("does not record payment success twice", async () => {
+    const scenario = await createBookingScenario({ studentCount: 1 });
+    const student = scenario.students[0];
+    const hold = await createBookingHold({
+      trialClassId: scenario.classId,
+      studentId: student.studentId,
+      parentId: student.parentId,
+    });
+
+    await expect(
+      recordMockPayment({
+        bookingId: hold.id,
+        parentId: student.parentId,
+        result: "success",
+      }),
+    ).resolves.toMatchObject({ id: hold.id, status: "CONFIRMED" });
+
+    await expect(
+      recordMockPayment({
+        bookingId: hold.id,
+        parentId: student.parentId,
+        result: "success",
+      }),
+    ).resolves.toMatchObject({ id: hold.id, status: "CONFIRMED" });
+
+    await expect(
+      prisma.payment.count({
+        where: {
+          bookingId: hold.id,
+          status: "SUCCEEDED",
+        },
+      }),
+    ).resolves.toBe(1);
+  });
+
   it("allows only one winner when two children race for the last seat", async () => {
     const scenario = await createBookingScenario({ studentCount: 5 });
 
