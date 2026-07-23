@@ -29,7 +29,5 @@ export function PaymentPanel({ bookingId, expiresAt, pending }: { bookingId: str
       <button name="result" value="success" disabled={submitting || expiredInBrowser}>{submitting ? "PROCESSING…" : "PAY SUCCESS"}</button>
       <button name="result" value="failure" className="secondary-button danger-button" disabled={submitting || expiredInBrowser}>FAIL PAYMENT</button>
     </form>}
-    <button type="button" className="secondary-button status-button" disabled={!pending || expiredInBrowser}>CHECK STATUS</button>
-    <p className="fine-print">Check Status is intentionally a no-op for this take-home slice.</p>
   </div>;
 }

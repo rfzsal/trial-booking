@@ -25,7 +25,6 @@ export function CheckoutForm({ trialClassId, students, soldOut }: { trialClassId
       {soldOut && <p className="form-error">This class is sold out.</p>}
       {state.error && <p className="form-error">{state.error}</p>}
       <button type="submit" disabled={Boolean(blocked)}>{pending ? "RESERVING…" : "BOOK NOW"}</button>
-      <p className="fine-print">Your seat will be held for 5 minutes while you complete mock payment.</p>
     </form>
   );
 }
