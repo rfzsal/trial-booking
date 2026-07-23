@@ -12,15 +12,39 @@ enum Role {
   PARENT
 }
 
+enum TrialClassStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PAYMENT_FAILED
+  SOLD_OUT
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  VOIDED
+}
+
 model User {
-  id           String    @id @default(cuid())
-  username     String    @unique
-  displayName  String
-  password     String
-  role         Role
-  sessions     Session[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id              String       @id @default(cuid())
+  username        String       @unique
+  displayName     String
+  password        String
+  role            Role
+  sessions        Session[]
+  students        Student[]    @relation("ParentStudents")
+  teachingClasses TrialClass[] @relation("TeacherClasses")
+  bookings        Booking[]    @relation("BookedBy")
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 }
 
 model Session {
@@ -35,3 +59,65 @@ model Session {
   @@index([expiresAt])
 }
 
+model Student {
+  id        String    @id @default(cuid())
+  parentId  String
+  name      String
+  parent    User      @relation("ParentStudents", fields: [parentId], references: [id], onDelete: Restrict)
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([parentId])
+}
+
+model TrialClass {
+  id        String           @id @default(cuid())
+  teacherId String
+  title     String
+  startsAt  DateTime
+  capacity  Int              @default(4)
+  status    TrialClassStatus @default(SCHEDULED)
+  teacher   User             @relation("TeacherClasses", fields: [teacherId], references: [id], onDelete: Restrict)
+  bookings  Booking[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([teacherId])
+  @@index([startsAt, status])
+}
+
+model Booking {
+  id           String        @id @default(cuid())
+  trialClassId String
+  studentId    String
+  bookedById   String
+  status       BookingStatus @default(PENDING_PAYMENT)
+  confirmedAt  DateTime?
+  trialClass   TrialClass    @relation(fields: [trialClassId], references: [id], onDelete: Restrict)
+  student      Student       @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  bookedBy     User          @relation("BookedBy", fields: [bookedById], references: [id], onDelete: Restrict)
+  payments     Payment[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([trialClassId, status])
+  @@index([studentId])
+  @@index([bookedById])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  bookingId         String
+  status            PaymentStatus @default(PENDING)
+  amount            Int
+  currency          String        @default("IDR")
+  providerReference String?       @unique
+  failureReason     String?
+  completedAt       DateTime?
+  booking           Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([bookingId, status])
+}
