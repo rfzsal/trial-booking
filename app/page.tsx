@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 
-import { logout } from "@/lib/auth/actions";
+import { ParentNavbar } from "@/components/parent-home/parent-navbar";
+import { TrialClassList } from "@/components/parent-home/trial-class-list";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getAvailableTrialClasses } from "@/lib/trial-classes";
 
 export default async function ParentHome() {
   const user = await getCurrentUser();
@@ -9,19 +11,20 @@ export default async function ParentHome() {
   if (!user) redirect("/login");
   if (user.role === "TEACHER") redirect("/app");
 
+  const trialClasses = await getAvailableTrialClasses();
+
   return (
-    <main className="centered-page">
-      <section className="panel">
-        <p className="eyebrow">Parent home</p>
-        <h1>Welcome, {user.displayName}</h1>
-        <p className="muted">You are signed in as {user.username}.</p>
-        <form action={logout}>
-          <button type="submit" className="secondary-button">
-            Sign out
-          </button>
-        </form>
-      </section>
-    </main>
+    <div className="parent-home">
+      <ParentNavbar />
+
+      <main className="home-content">
+        <header className="home-heading">
+          <p className="eyebrow">Available classes</p>
+          <h1>Find a trial class</h1>
+        </header>
+
+        <TrialClassList trialClasses={trialClasses} />
+      </main>
+    </div>
   );
 }
-

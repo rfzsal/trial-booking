@@ -119,3 +119,122 @@ button:disabled {
   color: #b91c1c;
   font-size: 14px;
 }
+
+.parent-home {
+  min-height: 100vh;
+}
+
+.home-navbar {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px max(24px, calc((100vw - 1200px) / 2));
+  border-bottom: 1px solid var(--border);
+  background: rgb(255 255 255 / 0.92);
+}
+
+.home-brand {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.signout-button {
+  min-height: 40px;
+  background: white;
+  color: var(--foreground);
+}
+
+.home-content {
+  width: min(100% - 48px, 1200px);
+  margin: 0 auto;
+  padding: 64px 0 80px;
+}
+
+.home-heading {
+  margin-bottom: 32px;
+}
+
+.home-heading h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  letter-spacing: -0.04em;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+}
+
+.course-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 10px 30px rgb(24 24 27 / 0.06);
+}
+
+.course-placeholder {
+  aspect-ratio: 16 / 10;
+}
+
+.course-card-content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+}
+
+.course-card h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.course-quota {
+  flex: none;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #52525b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.empty-state {
+  padding: 64px 24px;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.55);
+  text-align: center;
+}
+
+.empty-state h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .home-navbar {
+    min-height: 64px;
+    padding-inline: 20px;
+  }
+
+  .home-content {
+    width: min(100% - 32px, 1200px);
+    padding: 48px 0 64px;
+  }
+
+  .course-grid {
+    grid-template-columns: 1fr;
+  }
+}
