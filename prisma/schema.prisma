@@ -24,6 +24,7 @@ enum BookingStatus {
   PAYMENT_FAILED
   SOLD_OUT
   CANCELLED
+  EXPIRED
 }
 
 enum PaymentStatus {
@@ -93,6 +94,7 @@ model Booking {
   studentId    String
   bookedById   String
   status       BookingStatus @default(PENDING_PAYMENT)
+  expiresAt    DateTime?
   confirmedAt  DateTime?
   trialClass   TrialClass    @relation(fields: [trialClassId], references: [id], onDelete: Restrict)
   student      Student       @relation(fields: [studentId], references: [id], onDelete: Restrict)
@@ -102,6 +104,7 @@ model Booking {
   updatedAt    DateTime      @updatedAt
 
   @@index([trialClassId, status])
+  @@index([status, expiresAt])
   @@index([studentId])
   @@index([bookedById])
 }
